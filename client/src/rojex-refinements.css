@@ -1,0 +1,128 @@
+/* Direção visual: Núcleo Operacional — módulos claros com grade técnica, trilhas RX Signal e estrutura editorial firme. */
+
+.systems-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: #eaf3f9;
+  background-image: linear-gradient(90deg, rgba(20, 137, 184, .055) 1px, transparent 1px), linear-gradient(rgba(20, 137, 184, .045) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.systems-section::before {
+  content: "RX / SOFTWARE / 01";
+  position: absolute;
+  z-index: -1;
+  top: 42px;
+  right: max(24px, calc((100vw - 1180px) / 2));
+  color: rgba(13, 113, 158, .11);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(37px, 6vw, 90px);
+  font-weight: 700;
+  letter-spacing: -.07em;
+}
+
+.systems-section::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 40vw;
+  height: 1px;
+  right: 0;
+  bottom: 57px;
+  background: linear-gradient(90deg, transparent, #16b9dc 45%, transparent);
+}
+
+.activation-axis {
+  min-height: 31px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 9px;
+  border-bottom: 1px solid #b5d1df;
+  color: #37718e;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.activation-axis span { color: #068cb8; }
+.activation-axis i { width: 22px; height: 1px; display: block; background: linear-gradient(90deg, #13bddd, #75cadd); }
+.activation-axis b { font-weight: 700; }
+.activation-axis--cloud { margin-top: 14px; }
+.systems-grid { margin-top: 29px; }
+
+.system-card {
+  background-color: rgba(244, 250, 253, .93);
+  border-color: #88b8ce;
+  border-left: 3px solid #109fc9;
+  box-shadow: none;
+  transition: transform 220ms var(--ease-out, ease), background 220ms ease, border-color 220ms ease;
+}
+
+.system-card:hover { transform: translateY(-6px); border-color: #159fc8; background-color: #fff; box-shadow: none; }
+.system-card--blue { border-left-color: #416fe0; }
+.system-card--violet { border-left-color: #7258df; }
+.system-icon { border-radius: 0; }
+
+.plans-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: #dceaf3;
+  background-image: linear-gradient(90deg, rgba(10, 125, 172, .06) 1px, transparent 1px), linear-gradient(rgba(10, 125, 172, .05) 1px, transparent 1px);
+  background-size: 55px 55px;
+}
+
+.plans-section::before {
+  content: "02 / CLOUD CLUSTER";
+  position: absolute;
+  z-index: -1;
+  right: max(24px, calc((100vw - 1180px) / 2));
+  top: 38px;
+  color: rgba(8, 111, 158, .1);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(35px, 5vw, 78px);
+  font-weight: 700;
+  letter-spacing: -.07em;
+}
+
+.plans-grid { margin-top: 25px; }
+.price-card { background-color: rgba(238, 248, 252, .96); border-color: #81b5cc; border-top: 3px solid #169fc9; }
+.price-card--featured { border-top-color: #27d2e7; box-shadow: none; }
+.plan-badge { border-radius: 0; }
+
+.studio-product-visual::before {
+  content: "RX / PRODUCTION PIPELINE";
+  position: absolute;
+  z-index: 3;
+  bottom: 17px;
+  left: 17px;
+  color: #69e0ed;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+
+.studio-workflow {
+  display: block;
+  margin-bottom: 10px;
+  color: #648ba4;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+.studio-workflow i { color: #45dcea; font-style: normal; }
+
+@media (max-width: 700px) {
+  .systems-section::before, .plans-section::before { font-size: 35px; top: 26px; }
+  .activation-axis { gap: 6px; padding: 10px 0; flex-wrap: wrap; line-height: 1.35; }
+  .activation-axis i { width: 13px; }
+  .systems-grid { margin-top: 25px; }
+  .plans-grid { margin-top: 22px; }
+}
