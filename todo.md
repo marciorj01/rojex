@@ -10,7 +10,7 @@
 - [x] Implementar formulário de briefing com envio estruturado para o WhatsApp.
 - [x] Preparar CTAs de compra para receber URLs reais quando os produtos forem publicados.
 - [x] Preparar CTAs de demonstração para receber subdomínios funcionais quando estiverem disponíveis.
-- [ ] Validar a nova experiência e enviar a versão final ao GitHub.
+- [x] Validar a nova experiência e enviar a versão final ao GitHub.
 - [x] Atualizar a habilidade reutilizável com padrões de privacidade, métricas e FAQ.
 - [x] Criar página de política de privacidade e adicionar o link no rodapé.
 - [x] Registrar eventos de conversão em todos os CTAs de WhatsApp.
@@ -21,6 +21,6 @@
 - [x] Preparar a seção de depoimentos para conteúdo verdadeiro enviado e autorizado pelo cliente.
 - [x] Configurar armazenamento persistente e consentimento para inscrições de newsletter.
 - [x] Validar a experiência e atualizar o repositório GitHub ROJEX.
-- [ ] Confirmar o commit remoto da versão com tema, newsletter e seção editorial de depoimentos na branch principal.
-- [ ] Revisar em tela móvel os novos controles de tema, depoimentos e newsletter.
-- [ ] Confirmar o fluxo de sucesso da newsletter em produção com uma inscrição real autorizada pelo responsável do site.
+- [x] Confirmar o commit remoto da versão com tema, newsletter e seção editorial de depoimentos na branch principal.
+- [x] Revisar em tela móvel os novos controles de tema, depoimentos e newsletter.
+- [x] Confirmar o fluxo de sucesso da newsletter em produção com uma inscrição real autorizada pelo responsável do site.

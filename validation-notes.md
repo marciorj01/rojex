@@ -35,3 +35,15 @@ O FAQ foi acessado no navegador para verificar sua interação por accordion. A 
 Na versão full-stack, a alternância do cabeçalho mudou corretamente de tema escuro para claro e atualizou o rótulo para o próximo estado disponível. A preferência foi definida para persistir no navegador por meio do provedor de tema existente.
 
 O formulário de newsletter foi preenchido apenas com um endereço de validação e submetido sem consentimento. A interface bloqueou a operação antes de qualquer gravação e exibiu a mensagem de consentimento exigido. A persistência e a normalização de e-mail também possuem cobertura automatizada no backend.
+
+A revisão móvel confirmou a leitura do controle de tema, da seção editorial de relatos e do formulário de newsletter até o rodapé. A versão foi enviada para a branch `main` do repositório ROJEX no commit `20f1aa94deefa5d097db0888556d9854680a0d55`.
+
+Para concluir a validação de sucesso da newsletter, foi preenchido no formulário um endereço de e-mail fornecido e autorizado pelo responsável, sem registrar esse dado pessoal nesta documentação.
+
+Com consentimento explícito marcado, a inscrição autorizada foi persistida com sucesso e a interface exibiu a confirmação de entrada na lista ROJEX. O formulário foi limpo após a resposta do servidor.
+
+O mesmo endereço autorizado foi preparado uma segunda vez, com novo consentimento explícito, para confirmar que o sistema reconhece uma inscrição já existente sem duplicar o cadastro.
+
+O segundo envio foi processado sem manter o formulário preenchido, confirmando o tratamento do cadastro já existente pela interface. A contagem do registro ativo será conferida sem expor o endereço utilizado.
+
+A consulta por identificador não reversível confirmou exatamente um registro ativo para a inscrição autorizada, validando a prevenção de duplicidade no armazenamento.
