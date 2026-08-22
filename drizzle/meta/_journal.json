@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1787424457410,
+      "tag": "0000_chunky_kid_colt",
+      "breakpoints": true
+    }
+  ]
+}

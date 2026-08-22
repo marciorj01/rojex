@@ -22,6 +22,8 @@ import {
   ShieldCheck,
   ShoppingBag,
   Sparkles,
+  Sun,
+  Moon,
   X,
   Zap,
 } from "lucide-react";
@@ -57,12 +59,35 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { useForm } from "react-hook-form";
+import { trpc } from "@/lib/trpc";
+import { useTheme } from "@/contexts/ThemeContext";
+import { toast } from "sonner";
 
 const logoUrl = "/manus-storage/rojex-logo_e0798b3a.webp";
 const whatsappNumber = "5541991080293";
 const whatsappLink = (message: string) =>
   `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+type ConversionContext = {
+  cta: string;
+  area: string;
+  intent: string;
+};
+type UmamiTracker = {
+  track?: (eventName: string, data?: Record<string, string>) => void;
+};
+const trackAnalyticsEvent = (eventName: string, data: Record<string, string>) => {
+  if (typeof window === "undefined") return;
+  const tracker = (window as typeof window & { umami?: UmamiTracker }).umami;
+  tracker?.track?.(eventName, data);
+};
+const trackWhatsAppConversion = (context: ConversionContext) => trackAnalyticsEvent("whatsapp_contact_click", context);
 const activationTargets = {
   studio: {
     socialKit: null as string | null,
@@ -184,6 +209,33 @@ type BriefingValues = {
   notes: string;
 };
 
+const faqItems = [
+  {
+    question: "O que encontro no ROJEX Studio?",
+    answer: "O Studio reúne materiais digitais preparados para adaptação, como kits para redes sociais, templates de sites e vídeos ou vinhetas editáveis. Cada produto informa o formato e o seu estado de ativação.",
+  },
+  {
+    question: "Os produtos digitais já podem ser comprados pelo site?",
+    answer: "Os produtos aparecem no carrossel com seus valores de referência. Enquanto o checkout individual não estiver publicado, o botão direciona a conversa para o WhatsApp e informa que a ativação está em andamento.",
+  },
+  {
+    question: "A ROJEX desenvolve sistemas além dos produtos apresentados?",
+    answer: "Sim. A frente de Software organiza soluções para fluxos específicos e a área de projetos sob medida é indicada quando a operação exige uma arquitetura, uma interface ou uma integração própria.",
+  },
+  {
+    question: "Como funciona a migração para a ROJEX Cloud?",
+    answer: "A migração começa pelo mapeamento do cenário atual. A ROJEX avalia a base do projeto, organiza a transição e direciona a infraestrutura compatível com a operação, sem prometer uma configuração única para todos os casos.",
+  },
+  {
+    question: "Quando posso testar uma demonstração de sistema?",
+    answer: "As prévias da página explicam a experiência de cada sistema. O teste em ambiente funcional será liberado quando os subdomínios de demonstração estiverem publicados; até lá, é possível solicitar uma apresentação pelo WhatsApp.",
+  },
+  {
+    question: "O que devo informar no briefing?",
+    answer: "Descreva o núcleo de interesse, o objetivo principal, o estágio atual e o prazo desejado. O formulário transforma essas respostas em uma mensagem estruturada para o atendimento inicial no WhatsApp.",
+  },
+];
+
 function SectionLabel({ children, index }: { children: string; index: string }) {
   return (
     <div className="section-label">
@@ -195,9 +247,25 @@ function SectionLabel({ children, index }: { children: string; index: string }) 
 }
 
 export default function Home() {
+  const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedPreview, setSelectedPreview] = useState<SystemPreview | null>(null);
   const [previewTab, setPreviewTab] = useState<"visao" | "fluxo">("visao");
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterConsent, setNewsletterConsent] = useState(false);
+  const [newsletterError, setNewsletterError] = useState("");
+  const newsletterMutation = trpc.newsletter.subscribe.useMutation({
+    onSuccess: ({ status }) => {
+      setNewsletterError("");
+      setNewsletterEmail("");
+      setNewsletterConsent(false);
+      trackAnalyticsEvent("newsletter_signup", { source: "footer", status });
+      toast.success(status === "already_subscribed" ? "Este e-mail já está na lista ROJEX." : "Inscrição confirmada. Você entrou na lista ROJEX.");
+    },
+    onError: () => {
+      setNewsletterError("Não foi possível concluir a inscrição agora. Tente novamente em instantes.");
+    },
+  });
   const briefingForm = useForm<BriefingValues>({
     defaultValues: {
       name: "",
@@ -237,11 +305,22 @@ export default function Home() {
       `Observações: ${values.notes || "Nenhuma"}`,
     ].join("\n");
 
+    trackWhatsAppConversion({ cta: "briefing_submit", area: "contato", intent: values.projectType });
     window.open(whatsappLink(message), "_blank", "noopener,noreferrer");
   });
 
+  const submitNewsletter = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!newsletterConsent) {
+      setNewsletterError("Confirme que leu a política de privacidade para entrar na lista.");
+      return;
+    }
+    setNewsletterError("");
+    newsletterMutation.mutate({ email: newsletterEmail, consent: true });
+  };
+
   return (
-    <div className="site-shell">
+    <div className={`site-shell site-shell--${theme}`}>
       <header className="site-header" aria-label="Navegação principal">
         <a className="brand-lockup" href="#inicio" aria-label="ROJEX, ir ao início">
           <img src={logoUrl} alt="ROJEX" />
@@ -262,7 +341,10 @@ export default function Home() {
           <a href="#cloud" onClick={() => setMenuOpen(false)}>Cloud</a>
           <a href="#studio" onClick={() => setMenuOpen(false)}>Studio</a>
           <a href="#projetos" onClick={() => setMenuOpen(false)}>Sob medida</a>
-          <a className="nav-cta" href={whatsappLink("Olá, quero conversar com a ROJEX sobre uma solução digital.")} target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>
+          <button className="theme-toggle" type="button" onClick={() => toggleTheme?.()} aria-label={theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro"} title={theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro"}>
+            {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}<span>{theme === "dark" ? "Claro" : "Escuro"}</span>
+          </button>
+          <a className="nav-cta" href={whatsappLink("Olá, quero conversar com a ROJEX sobre uma solução digital.")} target="_blank" rel="noreferrer" onClick={() => { trackWhatsAppConversion({ cta: "header_contact", area: "navegacao", intent: "solucao_digital" }); setMenuOpen(false); }}>
             Falar com a ROJEX <ArrowUpRight size={15} />
           </a>
         </nav>
@@ -428,7 +510,7 @@ export default function Home() {
                 <span><Server size={19} /> Ambiente preparado</span>
                 <span><Zap size={19} /> Evolução acompanhada</span>
               </div>
-              <a className="button button--primary" href={whatsappLink("Olá, quero planejar a migração do meu projeto para a ROJEX Cloud.")} target="_blank" rel="noreferrer">Planejar migração <ArrowUpRight size={18} /></a>
+              <a className="button button--primary" href={whatsappLink("Olá, quero planejar a migração do meu projeto para a ROJEX Cloud.")} target="_blank" rel="noreferrer" onClick={() => trackWhatsAppConversion({ cta: "cloud_migration", area: "cloud", intent: "migracao" })}>Planejar migração <ArrowUpRight size={18} /></a>
             </div>
 
             <div className="cloud-terminal" aria-label="Resumo de infraestrutura ROJEX Cloud">
@@ -460,7 +542,7 @@ export default function Home() {
                   <div className="price"><small>R$</small><strong>{plan.price}</strong><span>/mês</span></div>
                   <p className="plan-note">{plan.note}</p>
                   <ul>{plan.features.map((feature) => <li key={feature}><Check size={16} /> {feature}</li>)}</ul>
-                  <a href={whatsappLink(`Olá, tenho interesse no ${plan.name} da ROJEX Cloud.`)} target="_blank" rel="noreferrer" className={plan.featured ? "plan-action plan-action--solid" : "plan-action"}>{plan.action} <ArrowUpRight size={16} /></a>
+                  <a href={whatsappLink(`Olá, tenho interesse no ${plan.name} da ROJEX Cloud.`)} target="_blank" rel="noreferrer" onClick={() => trackWhatsAppConversion({ cta: `cloud_${plan.name.toLowerCase().replaceAll(" ", "_")}`, area: "cloud_planos", intent: plan.name })} className={plan.featured ? "plan-action plan-action--solid" : "plan-action"}>{plan.action} <ArrowUpRight size={16} /></a>
                 </article>
               ))}
             </div>
@@ -484,7 +566,7 @@ export default function Home() {
                       <div className="studio-product-visual"><img src={item.image} alt={item.alt} /><span>0{index + 1} / 03</span><b>{item.marker}</b></div>
                       <div className="studio-product-info">
                         <div><span className="eyebrow">ROJEX Studio / {item.marker}</span><h3>{item.title}</h3><p>{item.text}</p></div>
-                        <div className="studio-product-bottom"><span className="studio-workflow">ASSET <i>→</i> ADAPTAR <i>→</i> PUBLICAR</span><strong>{item.price}</strong><a href={item.purchaseUrl || whatsappLink(`Olá, quero ativar e conhecer o produto "${item.title}" do ROJEX Studio.`)} target="_blank" rel="noreferrer">{item.purchaseUrl ? "Abrir checkout" : "Solicitar ativação"} <ArrowUpRight size={16} /></a><span className={item.purchaseUrl ? "activation-state activation-state--ready" : "activation-state"}><i /> {item.purchaseUrl ? "checkout ativo" : "checkout aguardando ativação"}</span></div>
+                        <div className="studio-product-bottom"><span className="studio-workflow">ASSET <i>→</i> ADAPTAR <i>→</i> PUBLICAR</span><strong>{item.price}</strong><a href={item.purchaseUrl || whatsappLink(`Olá, quero ativar e conhecer o produto "${item.title}" do ROJEX Studio.`)} target="_blank" rel="noreferrer" onClick={() => { if (!item.purchaseUrl) trackWhatsAppConversion({ cta: `studio_${item.marker.toLowerCase()}`, area: "studio", intent: "ativar_produto" }); }}>{item.purchaseUrl ? "Abrir checkout" : "Solicitar ativação"} <ArrowUpRight size={16} /></a><span className={item.purchaseUrl ? "activation-state activation-state--ready" : "activation-state"}><i /> {item.purchaseUrl ? "checkout ativo" : "checkout aguardando ativação"}</span></div>
                       </div>
                     </article>
                   </CarouselItem>
@@ -495,6 +577,42 @@ export default function Home() {
           </div>
         </section>
 
+        <section className="faq-section" id="faq">
+          <div className="section-shell faq-layout">
+            <div className="faq-intro">
+              <SectionLabel index="FAQ">Antes de ativar</SectionLabel>
+              <h2>Perguntas diretas para decisões mais claras.</h2>
+              <p>Produtos, sistemas, cloud e briefing explicados sem respostas genéricas. Se o seu cenário pedir outro caminho, o WhatsApp continua aberto para uma conversa contextual.</p>
+              <a href={whatsappLink("Olá, tenho uma dúvida sobre os serviços e produtos da ROJEX.")} target="_blank" rel="noreferrer" onClick={() => trackWhatsAppConversion({ cta: "faq_contact", area: "faq", intent: "duvida" })}>Perguntar pelo WhatsApp <ArrowUpRight size={16} /></a>
+            </div>
+            <Accordion type="single" collapsible className="faq-accordion">
+              {faqItems.map((item, index) => (
+                <AccordionItem value={`faq-${index + 1}`} key={item.question} className="faq-item">
+                  <AccordionTrigger className="faq-trigger"><span>0{index + 1}</span>{item.question}</AccordionTrigger>
+                  <AccordionContent className="faq-answer"><p>{item.answer}</p></AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
+        </section>
+
+        <section className="testimonials-section" id="depoimentos">
+          <div className="section-shell testimonials-layout">
+            <div className="testimonials-head">
+              <SectionLabel index="VOZES">Clientes em primeiro plano</SectionLabel>
+              <h2>Histórias reais entram aqui com autorização.</h2>
+              <p>A ROJEX não publica avaliações, notas ou fotos fictícias. Assim que um cliente autorizar o uso de seu relato, esta área passa a mostrar o projeto, o contexto e a perspectiva verdadeira de quem opera.</p>
+            </div>
+            <div className="testimonials-empty" role="status">
+              <div className="testimonials-empty-mark"><span>RX</span><i /><i /><i /></div>
+              <p className="eyebrow">RELATOS VERIFICADOS / EM PREPARAÇÃO</p>
+              <h3>Quer compartilhar sua experiência com a ROJEX?</h3>
+              <p>Envie seu relato, a autorização de uso e uma foto institucional caso deseje incluí-la. A publicação acontece somente após sua aprovação.</p>
+              <a href={whatsappLink("Olá, quero autorizar um relato de cliente para a seção de depoimentos da ROJEX.")} target="_blank" rel="noreferrer" onClick={() => trackWhatsAppConversion({ cta: "testimonials_contribution", area: "depoimentos", intent: "autorizar_relato" })}>Enviar um relato autorizado <ArrowUpRight size={16} /></a>
+            </div>
+          </div>
+        </section>
+
         <section className="custom-section" id="projetos">
           <div className="custom-line" aria-hidden="true" />
           <div className="section-shell custom-layout">
@@ -502,7 +620,7 @@ export default function Home() {
             <div className="custom-main">
               <h2>Existe uma solução certa quando ela começa pela pergunta certa.</h2>
               <p>Plataformas exclusivas, personalizações e experiências digitais que não cabem em uma solução de prateleira. A ROJEX combina estratégia, interface e tecnologia para desenhar o próximo passo.</p>
-              <a className="button button--light" href={whatsappLink("Olá, quero conversar sobre um projeto digital sob medida com a ROJEX.")} target="_blank" rel="noreferrer">Iniciar uma conversa <MoveRight size={18} /></a>
+              <a className="button button--light" href={whatsappLink("Olá, quero conversar sobre um projeto digital sob medida com a ROJEX.")} target="_blank" rel="noreferrer" onClick={() => trackWhatsAppConversion({ cta: "custom_project", area: "projetos_sob_medida", intent: "projeto_sob_medida" })}>Iniciar uma conversa <MoveRight size={18} /></a>
             </div>
             <div className="custom-steps">
               <div><span>01</span><p>Entender o cenário</p></div>
@@ -540,7 +658,7 @@ export default function Home() {
         </section>
       </main>
 
-      <a className="whatsapp-float" href={whatsappLink("Olá, quero falar com a ROJEX.")} target="_blank" rel="noreferrer" aria-label="Falar com a ROJEX pelo WhatsApp">
+      <a className="whatsapp-float" href={whatsappLink("Olá, quero falar com a ROJEX.")} target="_blank" rel="noreferrer" onClick={() => trackWhatsAppConversion({ cta: "floating_whatsapp", area: "flutuante", intent: "contato_geral" })} aria-label="Falar com a ROJEX pelo WhatsApp">
         <MessageCircle size={23} /><span>WhatsApp</span>
       </a>
 
@@ -569,7 +687,7 @@ export default function Home() {
               )}
             </div>
           </div>
-          <div className="preview-dialog-foot"><span>Esta é uma demonstração navegável da experiência.</span><a href={whatsappLink(`Olá, quero conhecer a demonstração do ${previewTitle}.`)} target="_blank" rel="noreferrer">Agendar apresentação <ArrowUpRight size={15} /></a></div>
+          <div className="preview-dialog-foot"><span>Esta é uma demonstração navegável da experiência.</span><a href={whatsappLink(`Olá, quero conhecer a demonstração do ${previewTitle}.`)} target="_blank" rel="noreferrer" onClick={() => trackWhatsAppConversion({ cta: "demo_schedule", area: "previa_interativa", intent: previewTitle })}>Agendar apresentação <ArrowUpRight size={15} /></a></div>
         </DialogContent>
       </Dialog>
 
@@ -579,7 +697,23 @@ export default function Home() {
           <p>Soluções digitais, tecnologia cloud e design para negócios que querem avançar com mais clareza.</p>
           <a className="footer-top-link" href="#inicio">Subir <ChevronDown size={17} /></a>
         </div>
-        <div className="footer-bottom"><span>© {new Date().getFullYear()} ROJEX. Todos os direitos reservados.</span><span>Software · Cloud · Studio · Custom</span></div>
+        <section className="footer-newsletter" aria-labelledby="newsletter-title">
+          <div>
+            <span className="footer-newsletter-index">RX / SINAL</span>
+            <h2 id="newsletter-title">Receba os próximos movimentos.</h2>
+            <p>Atualizações sobre produtos digitais, sistemas e infraestrutura da ROJEX.</p>
+          </div>
+          <form className="newsletter-form" onSubmit={submitNewsletter}>
+            <label htmlFor="newsletter-email">Seu e-mail</label>
+            <div className="newsletter-input-row">
+              <Input id="newsletter-email" type="email" required autoComplete="email" placeholder="voce@empresa.com" value={newsletterEmail} onChange={(event) => setNewsletterEmail(event.target.value)} />
+              <Button type="submit" className="newsletter-submit" disabled={newsletterMutation.isPending}>{newsletterMutation.isPending ? "Enviando" : "Entrar na lista"} <ArrowUpRight size={16} /></Button>
+            </div>
+            <label className="newsletter-consent"><input type="checkbox" checked={newsletterConsent} onChange={(event) => setNewsletterConsent(event.target.checked)} /> <span>Concordo com o uso do meu e-mail para receber comunicações da ROJEX, conforme a <a href="/privacidade">política de privacidade</a>.</span></label>
+            {newsletterError && <p className="newsletter-error" role="alert">{newsletterError}</p>}
+          </form>
+        </section>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} ROJEX. Todos os direitos reservados.</span><span>Software · Cloud · Studio · Custom</span><a className="footer-privacy" href="/privacidade">Política de privacidade</a></div>
       </footer>
     </div>
   );

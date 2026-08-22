@@ -23,3 +23,15 @@ O formulário apresentou as mensagens esperadas para nome, núcleo de interesse 
 O seletor de núcleo foi aberto e a opção **Software / SaaS** foi aplicada corretamente ao briefing de validação. Os demais campos opcionais permanecem livres para o usuário preencher conforme o estágio real da operação.
 
 Com dados de validação, o briefing gerou uma URL para o WhatsApp contendo nome, empresa, e-mail, núcleo, estágio, objetivo, prazo, faixa de investimento e observações. A URL foi capturada internamente durante o teste, sem abrir uma conversa externa.
+
+O FAQ e o link de Política de Privacidade estão presentes na página principal, e a rota de privacidade apresenta seu conteúdo independente. Para validar as métricas de conversão sem abrir conversas externas, foi preparado no navegador um coletor local para os eventos emitidos pelos CTAs de WhatsApp.
+
+O CTA de contato do cabeçalho emitiu corretamente o evento `whatsapp_contact_click` com os campos `cta: header_contact`, `area: navegacao` e `intent: solucao_digital`. A captura confirma que o evento contém apenas contexto operacional e não inclui informações pessoais.
+
+A rota `/privacidade` foi aberta com sucesso e apresenta o link de retorno ao site. O padrão de eventos foi implementado com base na documentação oficial do Umami sobre eventos e dados de evento: https://umami.is/docs/track-events e https://umami.is/docs/event-data.
+
+O FAQ foi acessado no navegador para verificar sua interação por accordion. A primeira simulação de clique não alterou o estado do painel; a ativação nativa do botão confirmou a abertura correta da primeira resposta, com `aria-expanded="true"` e o item em estado `open`. A página principal e a rota de privacidade também foram verificadas em layout móvel.
+
+Na versão full-stack, a alternância do cabeçalho mudou corretamente de tema escuro para claro e atualizou o rótulo para o próximo estado disponível. A preferência foi definida para persistir no navegador por meio do provedor de tema existente.
+
+O formulário de newsletter foi preenchido apenas com um endereço de validação e submetido sem consentimento. A interface bloqueou a operação antes de qualquer gravação e exibiu a mensagem de consentimento exigido. A persistência e a normalização de e-mail também possuem cobertura automatizada no backend.
